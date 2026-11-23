@@ -1,0 +1,3 @@
+nome;apelido_link;whatsapp;email_acesso;especialidade;vinculo;aluguel_mensal;aluguel_vence_dia;chave_pix;repasse_frequencia;repasse_dia_semana;repasse_dias_mes;repasse_hora;servicos;seg;ter;qua;qui;sex;sab;dom;observacao
+Bruna Exemplo;bruna;(47) 99999-0002;bruna@exemplo.com;Cabelo e coloração;comissionada;;;bruna@pix.com;semanal;sab;;18:00;Corte Feminino|Coloração Completa;folga;09:00-18:00;09:00-18:00;09:00-18:00;09:00-18:00;09:00-14:00;folga;exemplo - apague esta linha
+Dani Exemplo;dani;(47) 99999-0004;;Loiras e mechas;sublocada;1200,00;5;;;;;;Progressiva & Botox;folga;folga;10:00-19:00;10:00-19:00;10:00-19:00;10:00-19:00;folga;exemplo - apague esta linha
