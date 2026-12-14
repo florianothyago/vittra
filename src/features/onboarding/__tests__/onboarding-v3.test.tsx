@@ -234,6 +234,43 @@ describe('gestora cria o salão (onb-01 … onb-05)', () => {
     expect(nomes.filter((n) => n === 'Corte feminino')).toHaveLength(1)
   })
 
+  it('falha parcial em Equipe: a nova tentativa ainda emite onboarding_step_completed uma vez (THY-49)', async () => {
+    estadoServidor({
+      '/api/configuracoes?secao=salao': { ...SALAO_NOVO, whatsapp: '4733331200' },
+      '/api/configuracoes?secao=horarios': { horarios: semanaInicial([]), feriados: [] },
+      '/api/servicos': [{ id: 's1', nome: 'Escova', categoria: 'Cabelo' }],
+      '/api/reguas': { servicos: [{ id: 'r1', nome: 'Padrão', servicos: [{ id: 's1', nome: 'Escova' }] }], adicionais: [] },
+    })
+    let criacoes = 0
+    instalar((c) => {
+      if (c.method === 'POST' && c.url === '/api/profissionais') {
+        criacoes++
+        if (c.body?.nome === 'Carla' && criacoes === 2) return { status: 503 }
+        const id = `p${criacoes}`
+        gets['/api/profissionais'] = [...(gets['/api/profissionais'] as unknown[]), { id, nome: c.body?.nome, tipoVinculo: 'comissionada', servicoIds: [] }]
+        gets['/api/onboarding/status'] = { completo: false, profissionais: (gets['/api/profissionais'] as unknown[]).length, servicos: 1, reguas: 1, pendencias: [] }
+        return { status: 201, body: { id } }
+      }
+      return undefined
+    })
+    montar(<OnboardingGestora salonId="salao-1" />)
+    await screen.findByRole('heading', { name: 'Quem trabalha com você?' })
+    fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Bruna' } })
+    fireEvent.change(screen.getByLabelText('WhatsApp'), { target: { value: '(47) 99120-3344' } })
+    fireEvent.click(screen.getByText('Adicionar profissional'))
+    const nomes = screen.getAllByLabelText('Nome')
+    const whats = screen.getAllByLabelText('WhatsApp')
+    fireEvent.change(nomes[nomes.length - 1], { target: { value: 'Carla' } })
+    fireEvent.change(whats[whats.length - 1], { target: { value: '(47) 99120-5566' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+    expect(await screen.findByRole('alert')).toBeTruthy()
+    expect(registrarEvento).not.toHaveBeenCalled()
+    await waitFor(() => expect(chamadas.filter((c) => c.method === 'GET' && c.url === '/api/onboarding/status').length).toBeGreaterThan(1))
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar' }))
+    await waitFor(() => expect(registrarEvento).toHaveBeenCalledExactlyOnceWith('onboarding_step_completed', { step: 4 }))
+    expect(escritas().filter((c) => c.url === '/api/profissionais').map((c) => c.body?.nome)).toEqual(['Bruna', 'Carla', 'Carla'])
+  })
+
   it('convida profissional nova com e-mail e mostra "Convite enviado"; fim marca o assistente como visto', async () => {
     estadoServidor({
       '/api/configuracoes?secao=salao': { ...SALAO_NOVO, whatsapp: '4733331200' },
