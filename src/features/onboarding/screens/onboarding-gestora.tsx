@@ -640,6 +640,7 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
   const [salvando, setSalvando] = React.useState(false)
   const [erro, setErro] = React.useState<string | null>(null)
   const tituloRef = React.useRef<HTMLDivElement>(null)
+  const falhaParcial = React.useRef<Passo | null>(null) // THY-49: passo que falhou no meio sem estar concluído antes
 
   const [salao, setSalao] = React.useState<Salao>({
     nome: inicial.salao.nome,
@@ -741,16 +742,15 @@ function Assistente({ inicial, salonId, recarregar }: { inicial: EstadoInicial; 
     setErro(null)
     setSalvando(true)
     try {
-      if (passo === 0) await salvarSalao()
-      if (passo === 1) await salvarHorario()
-      if (passo === 2) await salvarServicos()
-      if (passo === 3) await salvarEquipe()
-      if (passo < 4 && !estado.progresso.concluidos[passo]) registrarEvento('onboarding_step_completed', { step: passo + 1 })
+      await [salvarSalao, salvarHorario, salvarServicos, salvarEquipe][passo]?.()
+      if (passo < 4 && (!estado.progresso.concluidos[passo] || falhaParcial.current === passo)) registrarEvento('onboarding_step_completed', { step: passo + 1 })
+      falhaParcial.current = null
       await atualizar()
       setPasso((p) => Math.min(4, p + 1) as Passo)
     } catch (e) {
       setErro(e instanceof Error && !(e instanceof OnboardingApiError) && !('kind' in e) ? e.message : mensagemDeErro(e))
       // Parte pode ter sido gravada (ex.: 2 de 3 serviços): relê para a próxima tentativa não duplicar.
+      if (passo < 4 && !estado.progresso.concluidos[passo]) falhaParcial.current = passo
       void atualizar()
     } finally {
       setSalvando(false)
