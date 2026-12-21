@@ -11,6 +11,21 @@ project: Fechou
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
 
+## Handoff — QA temporário de erros do PostHog (2026-12-21)
+
+- **Somente staging:** publique a branch de QA no recurso isolado. Defina `VITTRA_QA_POSTHOG_SERVER_ERROR=1` como variável de execução apenas nesse recurso.
+- **Disparo:** na Agenda de staging, com a conta de teste de gestor, execute uma vez no Console:
+
+  ```javascript
+  fetch('/api/qa/posthog-server-error', {
+    method: 'POST',
+    headers: { 'x-vittra-qa': '1' },
+  }).then(({ status }) => console.log('HTTP', status))
+  ```
+
+- **Aceite:** a chamada responde `500`. No Error Tracking do PostHog, confira uma ocorrência no horário do disparo com `lado=servidor` e `origem=error-mapper`. A mensagem da exceção é removida pelo aplicativo.
+- **Encerramento:** desative a variável e confirme `404` com a mesma sessão. Restaure a revisão anterior do recurso de staging depois de registrar a evidência. A branch temporária não deve ser incorporada à `main`.
+
 ## Handoff — VPS: acesso administrativo e ensaio do Compose (THY-67, 54, 55, 70, 2026-12-01)
 
 - **THY-67:** painel do Coolify (`8000`), tempo real (`6001-6002`) e Traefik (`8080`) bloqueados na interface pública por regra `DOCKER-USER` (IPv4 e IPv6, comentário `fechou-thy67`), reaplicada pelo serviço `fechou-admin-lockdown.service`. Acesso só por túnel: `ssh -N -L 8000:localhost:8000 -L 6001:localhost:6001 -L 6002:localhost:6002 hostinger`.

@@ -24,6 +24,8 @@ Base: `main` em `be74ac1` (2026-11-29), com as entregas de PostHog THY-5, THY-34
 
 ## Continuidade
 
+- **PostHog no staging (THY-12):** a branch temporária de QA prepara um HTTP 500 controlado para sessão de gestor. O aceite depende de confirmar a chegada do evento no projeto do PostHog. Veja o [procedimento e a desativação](HANDOFF.md#handoff--qa-temporário-de-erros-do-posthog-2026-12-21).
+
 - **CI em lotes (THY-10, 2026-12-01):** ajuste em revisão para manter apenas a checagem do plano nas PRs em rascunho e rodar a bateria completa na PR de integração ou avulsa marcada como pronta. Procedimento em [AGENTS.md](../../AGENTS.md#várias-prs-juntas-branch-de-integração).
 
 - **Higiene (THY-64, 2026-12-01):** 38 dependências sem importação removidas, `jose` (antes instalada só via `next-auth`) declarada, e logo do login reduzido. Verificação local sobre `be74ac1` com a mudança: arquitetura, catraca de interface, tipos, lint, Vitest, `check:plan` e build aprovados; integração PostgreSQL e E2E não rodaram nesta etapa. As PRs #21 a #25 estavam abertas, fora desta base.

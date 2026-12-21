@@ -15,6 +15,7 @@ const DEV_ONLY_RULES: readonly Rule[] = process.env.NODE_ENV === 'production'
 
 const RULES: readonly Rule[] = [
   ...DEV_ONLY_RULES,
+  { methods: ['POST'], path: /^\/api\/qa\/posthog-server-error$/, access: 'gestor' },
   {methods:['POST'],path:/^\/api\/integracoes\/whatsapp\/(?:status|eco|entrada)$/,access:'public'},
   {methods:['GET','POST','PUT','DELETE'],path:/^\/api\/integracoes\/bot\/(?:servicos|horarios|agendamentos(?:\/[^/]+)?|conversas\/[^/]+(?:\/pausa)?)$/,access:'public'},
   {methods:['GET','HEAD'],path:/^\/r\/[A-Za-z0-9_-]{24}$/,access:'public'},
