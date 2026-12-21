@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-12-01
+updated: 2026-12-21
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -10,6 +10,13 @@ project: Fechou
 # Última passagem de bastão
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
+
+## Handoff — Validação do PostHog no staging (2026-12-21)
+
+- No Vittra de staging, o PostHog recebeu `user_logged_in` e `appointment_created`. A gravação da Agenda mostrou o texto do teste mascarado e o erro de navegador apareceu no painel.
+- A rota temporária do [Preview #37](https://github.com/florianothyago/vittra/pull/37) respondeu HTTP 500. O [Error Tracking](https://us.posthog.com/project/762786/error-tracking) recebeu a exceção às 14h02min07s de Brasília com `lado=servidor`, `origem=error-mapper` e biblioteca `posthog-node`.
+- Thyago confirmou que parou o preview. A configuração acordada para próximos testes mantém `VITTRA_QA_POSTHOG_SERVER_ERROR=0` no escopo de preview. A rota fica restrita à branch temporária.
+- A rodada encerrou a validação de captura. Upload de source maps e criação automática de itens no Linear a partir do PostHog ficaram fora deste aceite. Novos testes entram conforme a necessidade.
 
 ## Handoff — VPS: acesso administrativo e ensaio do Compose (THY-67, 54, 55, 70, 2026-12-01)
 
