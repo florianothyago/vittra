@@ -1,6 +1,6 @@
 ---
 title: Estado operacional do MVP
-updated: 2026-12-01
+updated: 2026-12-21
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -29,7 +29,7 @@ Base: `main` em `be74ac1` (2026-11-29), com as entregas de PostHog THY-5, THY-34
 - **Higiene (THY-64, 2026-12-01):** 38 dependências sem importação removidas, `jose` (antes instalada só via `next-auth`) declarada, e logo do login reduzido. Verificação local sobre `be74ac1` com a mudança: arquitetura, catraca de interface, tipos, lint, Vitest, `check:plan` e build aprovados; integração PostgreSQL e E2E não rodaram nesta etapa. As PRs #21 a #25 estavam abertas, fora desta base.
 - **Pontas soltas do visual (Handoff #090, 2026-11-24):** `text-ink-3` #6B6E78 e tons `*-ink` AA para cores de estado, seed demo corrigido (régua em pontos-base, profissionais extras desativadas), `STATUS-TELAS` refeito e passo 4 do onboarding com pílulas. Pendente: regravar a baseline darwin do `test:visual` no Mac; janela de mensagem com modelos, meta do mês, "O que falta" e cartões de Clientes ficaram como funcionalidade futura.
 
-- **PostHog (na `main`):** THY-5 no squash `6c05e7b` (PostHog só na área logada); THY-34 em `8410283` (frames e captura de erros de API autenticada); THY-33 em `be74ac1` (cinco eventos de produto e correção da duplicidade no onboarding). Pendente (THY-12, etapa da VPS): prova no navegador com projeto real e build Docker com source maps. O painel permanece fora do escopo.
+- **PostHog (na `main`):** THY-5 no squash `6c05e7b` (PostHog só na área logada); THY-34 em `8410283` (frames e captura de erros de API autenticada); THY-33 em `be74ac1` (cinco eventos de produto e correção da duplicidade no onboarding). Validação de captura concluída em 2026-12-21: login, agendamento, replay mascarado e erro do navegador no staging, mais erro de servidor no Preview #37. A verificação do build Docker com source maps segue sem evidência nesta rodada. Veja o [handoff do aceite](HANDOFF.md#handoff--validação-do-posthog-no-staging-2026-12-21).
 - **Importação do cadastro do salão (B-01, Handoff #088):** integrada à `main` em `6522f59`. As três planilhas passam por conferência e a gravação exige confirmação de host, banco, esquema e salão. O PostgreSQL descartável do slot 6 comprovou reaplicação sem duplicidades e reversão integral após falha. Consulte o [relatório de exemplo](../quality/IMPORTACAO-CADASTRO-DRY-RUN.md). A carga real depende de destino autorizado e da conferência da gestora.
 
 - **L1 pré-VPS (2026-11-23):** D-01 (tela), D-05, D-09, D-10, L-01 e L-02 integrados no merge `beb67bd`; detalhes no handoff #089. Pendente: subtítulo truncado em Clientes.
