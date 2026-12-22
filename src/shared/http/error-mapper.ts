@@ -4,6 +4,11 @@ import { capturarErroServidor, dadosSegurosDoErro } from '../observability/posth
 
 export function errorToHttpResponse(error: unknown, fallbackMessage = 'Erro interno no servidor'): NextResponse {
   if (error && typeof error === 'object' && 'code' in error && error.code === 'P2002') return NextResponse.json({erro:'Registro já existe',code:'CONFLICT'},{status:409})
+  // Colisão que resistiu às novas tentativas: a transação foi desfeita e repetir é seguro.
+  if (error && typeof error === 'object' && 'code' in error && error.code === 'P2034') {
+    console.warn({ event: 'http_transaction_conflict', code: 'P2034' })
+    return NextResponse.json({erro:'Muitas pessoas usando ao mesmo tempo. Tente de novo em alguns segundos.',code:'TRANSACTION_CONFLICT'},{status:503,headers:{'Retry-After':'2'}})
+  }
   if (error instanceof SyntaxError) return NextResponse.json({erro:'JSON inválido',code:'VALIDATION_ERROR'},{status:400})
   if(error instanceof ConviteExpiradoError) return NextResponse.json({codigo:'CONVITE_EXPIRADO',salao:error.salao},{status:410})
   if (error instanceof DomainError) {
