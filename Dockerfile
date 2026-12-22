@@ -28,6 +28,8 @@ COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 COPY tsconfig.json ./
 COPY src/ ./src/
 COPY scripts/ ./scripts/
+# O volume novo herda o dono desta pasta, e app e ops gravam como node.
+RUN mkdir -p /data/fotos && chown node:node /data/fotos
 USER node
 CMD ["bun", "run", "scripts/communication-worker.ts"]
 
@@ -56,6 +58,7 @@ FROM base AS runtime
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/.next/standalone ./
+RUN mkdir -p /data/fotos && chown node:node /data/fotos
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { parseEnv } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GET } from '@/app/api/health/route'
@@ -47,6 +48,21 @@ describe('GET /api/health', () => {
     const response = await GET()
     expect(response.status).toBe(200)
     expect(await response.json()).toEqual({ status: 'ok', database: 'ok', storage: 'disabled' })
+  })
+
+  it.each([
+    [tmpdir(), 200],
+    ['/pasta-que-nao-existe', 503],
+    ['relativa/fotos', 503],
+    [undefined, 503],
+  ])('fotos em disco exigem uma pasta gravável: %s', async (pasta, status) => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('FECHOU_STORAGE_MODE', 'disco')
+    vi.stubEnv('FECHOU_FOTOS_DIR', pasta)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    mockQueryRaw.mockResolvedValue([])
+
+    expect((await GET()).status).toBe(status)
   })
 
   it('recusa modo de storage desconhecido em produção', async () => {

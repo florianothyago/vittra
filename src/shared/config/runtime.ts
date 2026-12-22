@@ -22,6 +22,7 @@ export function exigirAppUrl(): string {
 
 type ConfiguracaoStorageFotos =
   | { modo: 'disabled' | 'memoria' }
+  | { modo: 'disco'; pasta: string }
   | { modo: 'supabase'; url: string; serviceRoleKey: string }
   | { modo: 'invalido'; variaveis: string[] }
 
@@ -29,6 +30,10 @@ export function lerConfiguracaoStorageFotos(): ConfiguracaoStorageFotos {
   const env = process.env
   const modo = env.FECHOU_STORAGE_MODE?.trim() ?? (env.NODE_ENV === 'production' ? 'supabase' : undefined)
   if (modo === 'disabled') return { modo }
+  if (modo === 'disco') {
+    const pasta = env.FECHOU_FOTOS_DIR?.trim()
+    return pasta?.startsWith('/') ? { modo, pasta } : { modo: 'invalido', variaveis: ['FECHOU_FOTOS_DIR'] }
+  }
   if (modo !== undefined && modo !== 'supabase') {
     return { modo: 'invalido', variaveis: ['FECHOU_STORAGE_MODE'] }
   }

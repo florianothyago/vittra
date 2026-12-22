@@ -123,7 +123,8 @@ tags: [fechou, api, authorization, rbac]
 
 | Método e Caminho | Papel | Status Efetivo | Observação |
 | :--- | :---: | :---: | :--- |
-| `GET /api/health` | `P` | `200` ou `503` | Prontidão: `SELECT 1` no PostgreSQL e, em produção, presença de `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`. Se faltar configuração, retorna `503` com `storage: "error"` e registra no servidor quais variáveis faltam; não valida conectividade nem buckets. |
+| `GET /api/health` | `P` | `200` ou `503` | Prontidão: `SELECT 1` no PostgreSQL e, em produção, presença de `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`. Se faltar configuração, retorna `503` com `storage: "error"` e registra no servidor quais variáveis faltam; não valida conectividade nem buckets. Com `FECHOU_STORAGE_MODE=disco`, exige que `FECHOU_FOTOS_DIR` aceite gravação. |
+| `GET /api/fotos/salons/{salonId}/servicos/{servicoId}/{uuid}.webp` | `P` | `200`, `304` ou `404` | Foto publicada de um serviço no modo `disco`. Fotos na lixeira respondem `404`. |
 | `GET /api` | `deny` | `403` | Boilerplate sem uso; bloqueado pela allowlist de `authz.ts`. |
 | `GET /api/debug` | `deny` | `403` | Diagnóstico de memória/uptime; bloqueado pela allowlist em `authz.ts`. |
 

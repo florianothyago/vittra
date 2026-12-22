@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-12-21
+updated: 2026-12-22
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -10,6 +10,13 @@ project: Fechou
 # Última passagem de bastão
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
+
+## Handoff — Fotos no disco da VPS (THY-71, 2026-12-22)
+
+- [DEC-033](../adr/DEC-033-Fotos-no-Disco-da-VPS.md): `FECHOU_STORAGE_MODE=disco` guarda as fotos no volume `fotos`, compartilhado por `app` e `ops`. O Compose usa esse modo por padrão.
+- Provado em ambiente descartável com as imagens `app`, `ops` e `migrate`: envio, limite de 3, leitura pública, remoção, recriação do app sem perda e expurgo após 30 dias.
+- O staging tem `FECHOU_STORAGE_MODE=disabled` no Coolify e continua sem fotos até essa variável mudar para `disco`.
+- **Next Action Prompt:** após a publicação, mudar a variável no staging, agendar `bun run scripts/expurgar-fotos-removidas.ts` no serviço `ops` e provar envio, backup e restauração com fotos.
 
 ## Handoff — Validação do PostHog no staging (2026-12-21)
 

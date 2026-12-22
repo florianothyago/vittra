@@ -65,7 +65,7 @@
 
 - **Build Standalone:** [`next.config.ts`](next.config.ts) usa `output: "standalone"`.
 - **Proxy Reverso:** O Coolify termina o TLS e encaminha tráfego ao serviço `app` na porta interna `3000`. Preserve o IP real na cadeia confiável do proxy, conforme a [ficha de ambiente](docs/specs/mvp-v3/operations/PILOT-ENVIRONMENT.md).
-- **Healthcheck (`GET /api/health`):** Executa `SELECT 1` no PostgreSQL, retornando `200 {"status":"ok","database":"ok"}` quando operacional ou `503 {"status":"degraded","database":"error"}` quando o banco está inacessível. Em produção, se `SUPABASE_URL` ou `SUPABASE_SERVICE_ROLE_KEY` faltar, retorna `503 {"status":"degraded","database":"ok","storage":"error"}` e registra os nomes ausentes no servidor; não verifica conectividade nem buckets.
+- **Healthcheck (`GET /api/health`):** Executa `SELECT 1` no PostgreSQL, retornando `200 {"status":"ok","database":"ok"}` quando operacional ou `503 {"status":"degraded","database":"error"}` quando o banco está inacessível. Em produção, se `SUPABASE_URL` ou `SUPABASE_SERVICE_ROLE_KEY` faltar, retorna `503 {"status":"degraded","database":"ok","storage":"error"}` e registra os nomes ausentes no servidor; não verifica conectividade nem buckets. Com `FECHOU_STORAGE_MODE=disco`, exige que a pasta `FECHOU_FOTOS_DIR` exista e aceite gravação.
 
 ### Variáveis de Ambiente de Produção
 

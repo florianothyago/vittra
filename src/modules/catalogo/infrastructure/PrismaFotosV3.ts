@@ -173,7 +173,7 @@ export async function restaurarFoto(
     if (!restaurada) throw new ConflictError('A foto mudou durante a restauração', 'FOTO_EM_MOVIMENTACAO')
     return { ok: true }
   } catch (error) {
-    // Se a resposta do Supabase se perdeu, a foto pode já estar pública. Volta à
+    // Se a resposta do armazenamento se perdeu, a foto pode já estar pública. Volta à
     // lixeira e conserva a marca para o expurgo verificar novamente se preciso.
     await compensarFoto('restauração', () => concluirMovimentacao(
       pendente,
