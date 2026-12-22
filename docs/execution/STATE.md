@@ -1,6 +1,6 @@
 ---
 title: Estado operacional do MVP
-updated: 2026-12-21
+updated: 2026-12-22
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -38,6 +38,7 @@ Base: `main` em `be74ac1` (2026-11-29), com as entregas de PostHog THY-5, THY-34
 - **Fundação do front-end (`UI-FUND`, na `main`):** `UI-FUND-01..04` concluídas, com evidências e aprovações na [fila](WORK-QUEUE.json). `npm run test:ui` é a catraca `UI-001..008` ([DEC-031](../adr/DEC-031-Metodo-de-Telas-Catraca-Ficha-e-Prova.md)); a linha de base vigente está em `src/__tests__/ui/design-system-baseline.json`. Next.js atualizado para `16.4.6`. `BR-PRO-004` aplicada na `UI-FUND-02`. Fora do aceite: dividir os arquivos acima de 400 linhas (`UI-004`).
 - **Design System v3 Kit & Dashboards (Handoffs #079 e #080, 2026-11-22):** kit `src/components/v3/`, `/dev/kit` e dashboards reais (Visão Geral, Mês, Dia, Ganhos, Início da profissional, Clientes) **na `main`** via `florianothyago/kit-v3-gates`. Visão Geral com botão "Ver clientes para chamar →" e contraste AA (prop `contrast="aa"`). Desde o handoff #090 o token `text-ink-3` global também passa AA (#6B6E78). Baseline visual do `/dev/kit` regravada com aprovação de Thyago. Adiado: refatoração de `Início` (`src/features/inicio/`), `Agenda` (`src/features/agenda/`), `NextClientCard` no início da profissional e `vitest-axe`.
 
+- **Fotos no disco da VPS (THY-71, 2026-12-22):** implementado conforme a [DEC-033](../adr/DEC-033-Fotos-no-Disco-da-VPS.md), que substitui o local definido no item abaixo. Falta ligar no staging e provar lá.
 - **Fotos no Supabase Storage (`STORAGE`, Handoff #081, 2026-11-22):** adaptador real **na `main`** via `florianothyago/storage-fotos`. Bucket público `servicos`, lixeira privada `servicos-lixeira` no mesmo caminho, desfazer em até 30 dias, expurgo por `scripts/expurgar-fotos-removidas.ts`; fallback em memória sem config. Falta na implantação (OPS-03): criar os dois buckets no ambiente final e agendar o expurgo na VPS.
 - **Docker local (Handoff #082, 2026-11-22):** `compose.local.yaml` com app, Postgres, Evolution API e n8n isolados no projeto `fechou-local` ([guia](../reference/DOCKER-LOCAL.md)); configuração da VPS (domínio, HTTPS, proxy, backup, segredos, agendamentos) fica para a implantação.
 - **Banco de teste por worker (Handoff #083, 2026-11-22):** `FECHOU_TEST_SLOT=1..9` dá banco (55441–55449) e app (3111–3119) de teste próprios; sem a variável continua 55435/3101. Workers em paralelo usam slots diferentes.

@@ -37,6 +37,8 @@ export async function desfazerExclusaoFoto(ctx: TenantRequestContext, id: string
 }
 export async function excluirFoto(ctx:TenantRequestContext,id:string,fotoId:string){await autorizarGestora(ctx);return removerFoto(ctx,id,fotoId)}
 export async function ordenarFotos(ctx:TenantRequestContext,id:string,ordem:unknown){await autorizarGestora(ctx);return reordenarFotos(ctx,id,ordem)}
+import { lerFotoEmDisco } from './infrastructure/obterArmazenamentoDeFotos'
+export async function fotoPublica(caminho: string) { return lerFotoEmDisco(caminho) }
 import { validarHabilitacoes } from './application/fotos'
 import { definirHabilitacoes } from './infrastructure/PrismaFotosV3'
 export async function atualizarHabilitacoes(ctx:TenantRequestContext,id:string,input:unknown) { await autorizarGestora(ctx); return definirHabilitacoes(ctx,id,validarHabilitacoes(input)) }

@@ -48,7 +48,9 @@ bun --no-env-file scripts/importar-cadastro.ts \
 
 ## Expurgo de fotos de serviço
 
-Antes de habilitar fotos na implantação, confirmar que o projeto Supabase do ambiente tem os dois buckets exigidos: `servicos` público para as fotos publicadas e `servicos-lixeira` privado para as fotos removidas. A lixeira privada deve existir durante toda a operação de fotos.
+No modo `disco` ([DEC-033](../../../adr/DEC-033-Fotos-no-Disco-da-VPS.md)), use `FECHOU_STORAGE_MODE=disco` e `FECHOU_FOTOS_DIR`, com o mesmo volume em `app` e `ops`. As áreas `publicas` e `lixeira` substituem os dois buckets, e o agendamento, a retenção e a retomada abaixo valem igualmente. O restante desta seção sobre buckets e credenciais se aplica ao modo `supabase`.
+
+No modo `supabase`, antes de habilitar fotos na implantação, confirmar que o projeto Supabase do ambiente tem os dois buckets exigidos: `servicos` público para as fotos publicadas e `servicos-lixeira` privado para as fotos removidas. A lixeira privada deve existir durante toda a operação de fotos.
 
 Na implantação, agendar diariamente na VPS a execução de `bun run scripts/expurgar-fotos-removidas.ts` na raiz da versão em operação. Usar as variáveis `DATABASE_URL`, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do mesmo ambiente. O script reconcilia as movimentações pendentes dentro do prazo de retenção com a lixeira privada. Após 30 dias, apaga eventuais cópias nos dois buckets e exclui o registro. O expurgo marca a foto vencida no banco antes de remover os objetos fora da transação. Se algum bucket falhar ou o processo parar, a próxima execução retoma pelo mesmo caminho. O registro só é apagado depois de ambos os buckets responderem com sucesso. A saída informa as contagens de exclusões e falhas. Monitorar saídas com código diferente de zero.
 

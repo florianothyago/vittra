@@ -11,6 +11,9 @@ status: vigente
 
 **Status:** Vigente — aprovada por Thyago em 2026-10-29 ("todas decisoes estao de acordo").
 
+
+> **Atualização de 2026-12-22:** o local das fotos foi substituído pela [DEC-033](DEC-033-Fotos-no-Disco-da-VPS.md). A decisão sobre o Resend continua vigente.
+
 ---
 
 ## 1. Contexto e Problema

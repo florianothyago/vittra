@@ -65,6 +65,7 @@ const RULES: readonly Rule[] = [
   { methods: ['GET', 'POST'], path: /^\/api\/agendar\/[a-z0-9-]+$/, access: 'public' },
   { methods: ['GET'], path: /^\/api\/agenda\/publica$/, access: 'public' },
   { methods: ['GET'], path: /^\/api\/agenda\/disponibilidade$/, access: 'public' },
+  { methods: ['GET','HEAD'], path: /^\/api\/fotos\/salons\/[A-Za-z0-9_-]+\/servicos\/[A-Za-z0-9_-]+\/[0-9a-f-]{36}\.webp$/, access: 'public' },
   { methods: ['GET'], path: /^\/api\/vitrine\/[a-z0-9-]+$/, access: 'public' },
   { methods: ['POST','PUT'], path: /^\/api\/agendar\/[a-z0-9-]+\/verificacao$/, access:'public' },
   { methods: ['PUT'], path: /^\/api\/agendar\/[a-z0-9-]+\/perfil$/, access:'public' },

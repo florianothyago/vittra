@@ -7,7 +7,7 @@ status: vigente
 
 # Catálogo de ADRs — Architecture Decision Records (Fechou)
 
-> **Objetivo deste documento:** Servir como índice central e padrão MADR (*Markdown Architectural Decision Records*) para todas as decisões arquiteturais do **Fechou** (`DEC-001` a `DEC-031`), orientando agentes de IA a carregar apenas a ADR relevante para sua tarefa e fornecendo critérios de verificação automatizada (*Fitness Functions*).
+> **Objetivo deste documento:** Servir como índice central e padrão MADR (*Markdown Architectural Decision Records*) para todas as decisões arquiteturais do **Fechou** (`DEC-001` a `DEC-033`), orientando agentes de IA a carregar apenas a ADR relevante para sua tarefa e fornecendo critérios de verificação automatizada (*Fitness Functions*).
 
 ---
 
@@ -22,7 +22,7 @@ Toda ADR no Fechou segue 5 blocos obrigatórios para evitar ambiguidade em agent
 
 ---
 
-## 2. Índice Geral de Decisões (`DEC-001` a `DEC-031`)
+## 2. Índice Geral de Decisões (`DEC-001` a `DEC-033`)
 
 | ID | Título da Decisão | Status | Arquivo de Especificação | Verificação Principal |
 | :--- | :--- | :--- | :--- | :--- |
@@ -58,3 +58,4 @@ Toda ADR no Fechou segue 5 blocos obrigatórios para evitar ambiguidade em agent
 | **`DEC-030`** | Canal de eventos ao vivo por salão (SSE) e cache no cliente | **Vigente** | [`DEC-030-Canal-de-Eventos-ao-Vivo-por-Salao.md`](DEC-030-Canal-de-Eventos-ao-Vivo-por-Salao.md) | Testes da rota `/api/eventos` e do mapa evento → chaves |
 | **`DEC-031`** | Método de telas: catraca, ficha e prova automática | **Vigente** | [`DEC-031-Metodo-de-Telas-Catraca-Ficha-e-Prova.md`](DEC-031-Metodo-de-Telas-Catraca-Ficha-e-Prova.md) | `npm run test:ui` |
 | **`DEC-032`** | WhatsApp pela Evolution API (substitui 360dialog e API oficial) | **Vigente** | [`DEC-032-WhatsApp-via-Evolution-API.md`](DEC-032-WhatsApp-via-Evolution-API.md) | Mesmos testes HMAC/idempotência da `DEC-026` |
+| **`DEC-033`** | Fotos dos serviços no disco da VPS (substitui o Supabase Storage da `DEC-029`) | **Vigente** | [`DEC-033-Fotos-no-Disco-da-VPS.md`](DEC-033-Fotos-no-Disco-da-VPS.md) | `DiscoFotos.test.ts` e `tests/health.test.ts` |
