@@ -42,13 +42,9 @@ export function visitouHoje(iso: string | null): boolean {
   return iso !== null && formatarUltimaVisita(iso) === 'hoje'
 }
 
-export function isAniversarianteSemana(aniversario: { dia: number; mes: number } | null, hoje = new Date()): boolean {
-  if (!aniversario) return false
-  const anoAtual = hoje.getFullYear()
-  const dataNiver = new Date(anoAtual, aniversario.mes - 1, aniversario.dia)
-  const diffTime = dataNiver.getTime() - new Date(anoAtual, hoje.getMonth(), hoje.getDate()).getTime()
-  const diffDias = Math.round(diffTime / (1000 * 60 * 60 * 24))
-  return diffDias >= 0 && diffDias <= 7
+/** Mesma regra do contador da tela e do público `aniversariantes_mes` das campanhas. */
+export function isAniversarianteDoMes(aniversario: { dia: number; mes: number } | null, hoje = new Date()): boolean {
+  return aniversario !== null && aniversario.mes === hoje.getMonth() + 1
 }
 
 export function filtrarClientes(
@@ -75,7 +71,7 @@ export function filtrarClientes(
       case 'breve':
         return c.ritmo === 'perto'
       case 'bday':
-        return isAniversarianteSemana(c.aniversario, hoje)
+        return isAniversarianteDoMes(c.aniversario, hoje)
       case 'novas':
         return c.ritmo === 'novo' || c.visitas <= 1
       case 'todas':
