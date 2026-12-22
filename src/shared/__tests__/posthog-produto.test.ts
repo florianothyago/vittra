@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST as login } from '@/app/api/auth/login/route'
 import { POST as cadastrar } from '@/app/api/auth/register/route'
+import { POST as aceitarConvite } from '@/app/api/auth/aceitar-convite/route'
 import { POST as agendar } from '@/app/api/agendar/[slug]/route'
 import { UnauthorizedError, ValidationError } from '@/shared/errors/domain-errors'
 import { __reiniciarClientePostHog } from '../observability/posthog-server'
 
 const mocks = vi.hoisted(() => ({
-  login: vi.fn(), register: vi.fn(), create: vi.fn(), entrar: vi.fn(),
+  login: vi.fn(), register: vi.fn(), acceptInvite: vi.fn(), create: vi.fn(), entrar: vi.fn(),
   captureImmediate: vi.fn(), tarefas: [] as (() => Promise<void>)[],
 }))
 vi.mock('next/server', async (original) => ({
@@ -14,7 +15,7 @@ vi.mock('next/server', async (original) => ({
   after: (tarefa: () => Promise<void>) => { mocks.tarefas.push(tarefa) },
 }))
 vi.mock('posthog-node', () => ({ PostHog: class { captureImmediate = mocks.captureImmediate } }))
-vi.mock('@/modules/identidade', () => ({ identidade: { login: mocks.login, register: mocks.register } }))
+vi.mock('@/modules/identidade', () => ({ identidade: { login: mocks.login, register: mocks.register, acceptInvite: mocks.acceptInvite } }))
 vi.mock('@/modules/agenda', () => ({
   agenda: { create: mocks.create },
   entrarListaEspera: mocks.entrar,
@@ -46,12 +47,13 @@ describe('eventos de produto no servidor', () => {
   afterEach(() => vi.unstubAllEnvs())
 
   it.each([
-    ['auth/login', login, mocks.login, 'user_logged_in'],
-    ['auth/register', cadastrar, mocks.register, 'account_registered'],
-  ] as const)('registra apenas sucesso em %s com o ID interno', async (path, rota, caso, evento) => {
-    caso.mockResolvedValueOnce({ userId: 'usuario-interno', sessionToken: 'jwt-privado', body: { ok: true, nome: 'privado' } })
+    ['auth/login', login, mocks.login, 'user_logged_in', 200],
+    ['auth/register', cadastrar, mocks.register, 'account_registered', 200],
+    ['auth/aceitar-convite', aceitarConvite, mocks.acceptInvite, 'invite_accepted', 201],
+  ] as const)('registra apenas sucesso em %s com o ID interno', async (path, rota, caso, evento, status) => {
+    caso.mockResolvedValueOnce({ userId: 'usuario-interno', novaContaId: 'usuario-interno', sessionToken: 'jwt-privado', body: { ok: true, nome: 'privado' } })
     const resposta = await rota(pedido(path))
-    expect(resposta.status).toBe(200)
+    expect(resposta.status).toBe(status)
     expect(await resposta.json()).toEqual({ ok: true, nome: 'privado' })
     expect(mocks.captureImmediate).not.toHaveBeenCalled()
     await executarTarefas()
@@ -59,6 +61,12 @@ describe('eventos de produto no servidor', () => {
 
     caso.mockRejectedValueOnce(new UnauthorizedError('credencial inválida'))
     expect((await rota(pedido(path))).status).toBe(401)
+    expect(mocks.tarefas).toHaveLength(0)
+  })
+
+  it('redefinir a senha pela rota de convite não conta como convite aceito', async () => {
+    mocks.acceptInvite.mockResolvedValueOnce({ novaContaId: null, sessionToken: 'jwt-privado', body: { ok: true } })
+    expect((await aceitarConvite(pedido('auth/aceitar-convite'))).status).toBe(201)
     expect(mocks.tarefas).toHaveLength(0)
   })
 

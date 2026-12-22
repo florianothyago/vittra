@@ -136,7 +136,7 @@ export class IdentidadeUseCases{
   if(payload.redefinirUsuarioId){
    const alvo=await this.resetTarget(payload)
    const user=await this.repo.resetPassword(payload.salonId,alvo.id,alvo.email,await this.crypto.hash(input.senha),new Date(),alvo.sessoesValidasDesde)
-   return {body:{ok:true,redirect:user.papel==='profissional'?'/profissional':'/',usuario:{id:user.id,email:user.email,nome:user.nome,role:user.papel}},sessionToken:await this.session(user)}
+   return {novaContaId:null,body:{ok:true,redirect:user.papel==='profissional'?'/profissional':'/',usuario:{id:user.id,email:user.email,nome:user.nome,role:user.papel}},sessionToken:await this.session(user)}
   }
   const email=normalizeEmail(payload.email)
   const senhaHash=await this.crypto.hash(input.senha)
@@ -148,7 +148,7 @@ export class IdentidadeUseCases{
     if(await tx.emailTaken(email))throw new ConflictError('Email ja cadastrado')
     return tx.insertReceptionistUser({nome:input.nome!.trim(),email,senhaHash})
    })
-   return {body:{ok:true,redirect:'/',usuario:{id:user.id,email:user.email,nome:user.nome,role:'recepcionista'}},sessionToken:await this.session(user)}
+   return {novaContaId:user.id,body:{ok:true,redirect:'/',usuario:{id:user.id,email:user.email,nome:user.nome,role:'recepcionista'}},sessionToken:await this.session(user)}
   }
   if(!payload.profissionalId)throw new ValidationError('Convite inválido')
   const inviteCtx:TenantRequestContext={salonId:payload.salonId,userId:`invite:${payload.profissionalId}`,role:'profissional',profissionalId:payload.profissionalId}
@@ -161,7 +161,7 @@ export class IdentidadeUseCases{
       return tx.insertProfessionalUser({profissionalId:payload.profissionalId!,nome:prof.nome,email,senhaHash})
      })
    : await this.repo.accept(payload.salonId,payload.profissionalId,email,senhaHash)
-  return {body:{ok:true,redirect:'/profissional',usuario:{id:user.id,email:user.email,nome:user.nome,role:'profissional'}},sessionToken:await this.session(user)}
+  return {novaContaId:user.id,body:{ok:true,redirect:'/profissional',usuario:{id:user.id,email:user.email,nome:user.nome,role:'profissional'}},sessionToken:await this.session(user)}
  }
  async me(ctx:TenantRequestContext){return projetarPara(ctx.role,await this.repo.me(ctx))}
  async authorizeActiveSession(ctx:TenantRequestContext):Promise<void>{
