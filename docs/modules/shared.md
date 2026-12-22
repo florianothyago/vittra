@@ -95,6 +95,7 @@ O envio de erros do servidor exige o contexto de sessão injetado pelo proxy. Em
 
 - `onboarding_step_completed`: navegador logado, após salvar uma etapa ainda pendente no estado carregado. A propriedade `step` é o número exibido da etapa.
 - `user_logged_in` e `account_registered`: servidor, após autenticação ou cadastro bem-sucedido. Usam o ID interno da conta como `distinct_id`.
+- `invite_accepted` (THY-48): servidor, após a profissional ou a recepcionista aceitar o convite e a conta ser criada. Usa o ID interno da conta como `distinct_id` e não leva outras propriedades. Convite inválido ou já usado e redefinição de senha não geram evento.
 - `public_booking_created` e `public_waitlist_joined`: servidor, após criar a reserva ou a entrada na lista. A única propriedade de produto é `salon_id`. Cada evento recebe um identificador aleatório e `process_person_profile: false` no SDK. Recibo reaproveitado e posição já existente não geram outra ocorrência.
 
 O envio de produto no servidor é imediato dentro de `after()` e independente do resultado do atendimento. Falhas no PostHog não impedem a operação. Os eventos públicos não usam o SDK no navegador.

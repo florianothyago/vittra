@@ -74,7 +74,7 @@ export async function capturarErroServidor(
 }
 
 type EventoProduto =
-  | { evento: 'user_logged_in' | 'account_registered'; usuarioId: string }
+  | { evento: 'user_logged_in' | 'account_registered' | 'invite_accepted'; usuarioId: string }
   | { evento: 'public_booking_created' | 'public_waitlist_joined'; salonId: string }
 
 /** Agenda o envio após a resposta, sem levar dados da requisição ao SDK. */
