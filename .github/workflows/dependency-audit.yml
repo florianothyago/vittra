@@ -1,0 +1,32 @@
+name: Dependency audit
+
+# Avisos novos surgem sem mudança no código, por isso a conferência é semanal (THY-105).
+on:
+  schedule:
+    - cron: '0 11 * * 1' # segunda-feira, 08:00 em Brasília
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - package.json
+      - package-lock.json
+      - .github/workflows/dependency-audit.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: npm audit (moderate or above)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Lê só o lockfile: não instala pacotes nem executa scripts de terceiros.
+      - run: npm audit --package-lock-only --audit-level=moderate
