@@ -4,7 +4,7 @@ import {
   filtrarClientes,
   formatarTelefone,
   formatarUltimaVisita,
-  isAniversarianteSemana,
+  isAniversarianteDoMes,
 } from '../model/clientes-model'
 import type { ClienteLinha } from '../api/clientes-client'
 
@@ -85,6 +85,14 @@ describe('clientes-model (regras do lab v3)', () => {
     const res = filtrarClientes(listaExemplo, 'novas', '')
     expect(res).toHaveLength(1)
     expect(res[0].nome).toBe('Fernanda Lima')
+  })
+
+  it('filtra aniversariantes do mês inteiro, inclusive datas que já passaram', () => {
+    const hoje = new Date(2026, 6, 20)
+    expect(filtrarClientes(listaExemplo, 'bday', '', hoje).map((c) => c.nome)).toEqual(['Bianca Rocha'])
+    expect(isAniversarianteDoMes({ dia: 31, mes: 7 }, hoje)).toBe(true)
+    expect(isAniversarianteDoMes({ dia: 1, mes: 8 }, hoje)).toBe(false)
+    expect(isAniversarianteDoMes(null, hoje)).toBe(false)
   })
 
   it('filtra por busca textual (nome ou digitos do telefone)', () => {

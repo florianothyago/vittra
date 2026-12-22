@@ -10,6 +10,7 @@ import {
   formatarTelefone,
   formatarUltimaVisita,
   formatarReais,
+  isAniversarianteDoMes,
   type FiltroClientes,
 } from '../model/clientes-model'
 import { useListaClientes, useMutacoesCliente } from '../hooks/use-clientes'
@@ -43,11 +44,7 @@ export function ClientesComputador({ salaoId, papel }: ClientesComputadorProps) 
   // Contadores para os KPIs e abas
   const countParaChamar = React.useMemo(() => itens.filter((c) => c.ritmo === 'passou').length, [itens])
   const countBreve = React.useMemo(() => itens.filter((c) => c.ritmo === 'perto').length, [itens])
-  // Conta o mês (o filtro "Aniversário" usa o mês); o texto antigo dizia "nesta semana".
-  const countBdays = React.useMemo(
-    () => itens.filter((c) => c.aniversario && c.aniversario.mes === new Date().getMonth() + 1).length,
-    [itens],
-  )
+  const countBdays = React.useMemo(() => itens.filter((c) => isAniversarianteDoMes(c.aniversario)).length, [itens])
   const countNovas = React.useMemo(() => itens.filter((c) => c.ritmo === 'novo' || c.visitas <= 1).length, [itens])
   const potencialRetorno = React.useMemo(() => calcularPotencialRetorno(itens), [itens])
 
