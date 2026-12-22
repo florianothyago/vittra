@@ -92,6 +92,29 @@ describe('WP-001 & REM-001A — Fundação Técnica src/shared/ (Critérios de A
       expect(attempts).toBe(3)
     })
 
+    it('sorteia a espera entre tentativas para transações concorrentes não colidirem de novo juntas', async () => {
+      const esperas: number[] = []
+      vi.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: () => void, ms: number) => {
+        esperas.push(ms)
+        fn()
+        return 0
+      }) as unknown as typeof setTimeout)
+      const sorteio = vi.spyOn(Math, 'random')
+      const conflito = Object.assign(new Error('conflito'), { code: 'P2034' })
+      const client = { $transaction: async (): Promise<never> => { throw conflito } }
+      try {
+        sorteio.mockReturnValue(0)
+        await expect(withSerializableTx(client, async () => 'nunca', { maxAttempts: 7 })).rejects.toBe(conflito)
+        expect(esperas).toEqual([25, 50, 100, 200, 200, 200])
+        esperas.length = 0
+        sorteio.mockReturnValue(1)
+        await expect(withSerializableTx(client, async () => 'nunca', { maxAttempts: 7 })).rejects.toBe(conflito)
+        expect(esperas).toEqual([50, 100, 200, 400, 400, 400])
+      } finally {
+        vi.restoreAllMocks()
+      }
+    })
+
     it('EC-WP1-03: aborta imediatamente na 1ª tentativa (sem retry) quando erro é de domínio (ValidationError / ConflictError)', async () => {
       let attempts = 0
       const fakeClient = {

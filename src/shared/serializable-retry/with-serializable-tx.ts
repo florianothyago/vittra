@@ -6,6 +6,9 @@ export type RetryOptions = {
   baseDelayMs?: number
 }
 
+// A espera sorteada separa transações que colidiram juntas; com espera fixa elas colidem de novo.
+const MAX_DELAY_MS = 400
+
 export function isSerializableTransactionError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false
   const candidate = error as { code?: string; message?: string }
@@ -22,7 +25,8 @@ export async function withSerializableRetry<T>(
     } catch (error) {
       if (!isSerializableTransactionError(error) || attempt === maxAttempts) throw error
       if (baseDelayMs > 0) {
-        await new Promise(resolve => setTimeout(resolve, baseDelayMs * (2 ** (attempt - 1))))
+        const teto = Math.min(baseDelayMs * (2 ** attempt), MAX_DELAY_MS)
+        await new Promise(resolve => setTimeout(resolve, teto * (0.5 + Math.random() / 2)))
       }
     }
   }

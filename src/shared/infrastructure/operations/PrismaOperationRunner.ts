@@ -251,7 +251,7 @@ export class PrismaOperationRunner<Tx> implements IDurableOperation<Tx>, IUnitOf
               created: true,
             }
           },
-          { maxAttempts: 5 },
+          { maxAttempts: 8 },
         )
       } catch (error) {
         if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') throw error
@@ -269,7 +269,7 @@ export class PrismaOperationRunner<Tx> implements IDurableOperation<Tx>, IUnitOf
     return withSerializableTx(
       this.client,
       async prismaTx => work(this.createTxPort(prismaTx)),
-      { maxAttempts: 5 },
+      { maxAttempts: 8 },
     )
   }
 }
