@@ -1,6 +1,6 @@
 ---
 title: Última passagem de bastão
-updated: 2026-12-22
+updated: 2026-12-31
 status: current
 lifecycle: active
 knowledge_kind: fact
@@ -10,6 +10,13 @@ project: Fechou
 # Última passagem de bastão
 
 > Passagens anteriores: [arquivo até #080](../archive/HANDOFF-ate-080.md).
+
+## Handoff — Total na tela de marcar horário (2026-12-31)
+
+- **Defeito:** o rodapé de `painel-marcar.tsx` multiplicava por 100 um preço que já chega em reais (`src/shared/db/client.ts` converte na leitura). Um serviço de R$ 100,00 aparecia como R$ 10.000,00. Só a exibição errava; o total não vai no pedido.
+- **Correção:** o total soma serviço e adicionais em reais. O teste `painel-marcar.test.tsx` falhava antes da correção.
+- **Armadilha:** o teste `envia batimento e interrompe consultas ao desconectar` (`src/app/api/eventos`) falha de vez em quando na suíte completa. Já ocorre na `main` `dfe72e2`: com a coleta de memória do Node forçada antes de `abort()`, falha sempre. Efeito em produção não apurado.
+- **Não rodou:** integração PostgreSQL e E2E.
 
 ## Handoff — Fotos no disco da VPS (THY-71, 2026-12-22)
 
