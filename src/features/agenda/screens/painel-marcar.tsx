@@ -75,7 +75,7 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
 
   const servico = catalogo.consulta.data?.servicos.find((s) => s.id === servicoId) ?? null
   const duracao = servico ? servico.duracaoMinutos + (servico.upsells ?? []).filter((u) => extras.includes(u.id)).reduce((t, u) => t + u.duracaoMinutos, 0) : null
-  const totalCentavos = servico ? Math.round((servico.precoBase + (servico.upsells ?? []).filter((u) => extras.includes(u.id)).reduce((t, u) => t + u.preco, 0)) * 100) : null
+  const totalReais = servico ? servico.precoBase + (servico.upsells ?? []).filter((u) => extras.includes(u.id)).reduce((t, u) => t + u.preco, 0) : null
   const pronto = clienteCompleto(cliente) && !!profId && !!servicoId && !!quando.hora
   const enviando = comando.status === 'sending'
   const recusa = comando.status === 'rejected' ? comando.error : null
@@ -183,7 +183,7 @@ function Corpo({ me, profissionais, pedido, hoje, agoraMin, onClose }: Omit<Pain
         <div className="shrink-0 pl-2">
           <small className="block text-caption text-ink-3">{servico ? servico.nome : 'Total'}</small>
           <span className="text-[20px] font-semibold text-ink tabular-nums">
-            {totalCentavos !== null ? formatBRL(totalCentavos) : '—'}
+            {totalReais !== null ? formatBRL(totalReais) : '—'}
           </span>
         </div>
         <button
